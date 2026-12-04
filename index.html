@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ulfatlar game — taklif</title>
+<meta property="og:title" content="Ulfatlar game — o‘yinga taklif">
+<meta property="og:description" content="Do‘stlar davrasi o‘yinlari: Bura, Pogon, Durak, Shashka, Shaxmat, Begona. Bosing va xonaga kiring!">
+<meta name="theme-color" content="#12192b">
+<style>
+  :root { --bg:#12192b; --bg2:#1a2440; --ink:#f6efe2; --muted:#a9b0c4; --saffron:#f2a93b; --saffron2:#ffcf73; --teal:#1f8f84; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--ink);
+    background: radial-gradient(900px 420px at 50% -10%, rgba(242,169,59,.2), transparent 60%), var(--bg);
+    display: flex; justify-content: center; padding: 28px 18px calc(28px + env(safe-area-inset-bottom));
+  }
+  main { width: 100%; max-width: 420px; text-align: center; }
+  .mark { width: 64px; height: 64px; border-radius: 20px; margin: 8px auto 12px; display: grid; place-items: center; font-size: 34px;
+    background: linear-gradient(150deg, var(--saffron), #c4691d); box-shadow: 0 10px 30px rgba(242,169,59,.35); }
+  h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -.01em; }
+  .sub { color: var(--muted); margin: 0 0 22px; font-weight: 600; }
+  .card { background: var(--bg2); border: 1px solid rgba(255,255,255,.1); border-radius: 24px; padding: 20px; }
+  .lbl { color: var(--muted); font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  .code { font-size: 42px; font-weight: 900; letter-spacing: .14em; color: var(--saffron2); margin: 6px 0 16px; font-variant-numeric: tabular-nums; }
+  .btn { display: block; width: 100%; padding: 15px 16px; border-radius: 16px; border: 0; font: inherit; font-weight: 800; font-size: 17px;
+    text-decoration: none; cursor: pointer; margin-top: 10px; }
+  .primary { background: linear-gradient(180deg, var(--saffron2), var(--saffron)); color: #3a2306; box-shadow: 0 8px 22px rgba(242,169,59,.35); }
+  .ghost { background: rgba(255,255,255,.07); color: var(--ink); border: 1px solid rgba(255,255,255,.12); }
+  .steps { text-align: left; color: var(--muted); font-size: 14.5px; line-height: 1.55; margin: 22px 4px 0; padding-left: 20px; }
+  .steps b { color: var(--ink); }
+  .note { color: var(--muted); font-size: 13px; margin-top: 14px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <div class="mark">🃏</div>
+  <h1>Ulfatlar game</h1>
+  <p class="sub" id="sub">Sizni o‘yinga taklif qilishdi!</p>
+
+  <div class="card">
+    <div id="withCode">
+      <div class="lbl">Xona kodi</div>
+      <div class="code" id="code">—</div>
+      <a class="btn primary" id="open" href="#">▶ Ilovada ochish</a>
+      <button class="btn ghost" id="copy">Kodni nusxalash</button>
+    </div>
+    <a class="btn ghost" id="dl" href="Ulfatlar-game.apk" download>⬇ Ilovani yuklab olish (Android)</a>
+  </div>
+
+  <ol class="steps">
+    <li>Ilova o‘rnatilgan bo‘lsa — <b>“Ilovada ochish”</b> ni bosing, xonaga o‘zi kiradi.</li>
+    <li>O‘rnatilmagan bo‘lsa — <b>yuklab oling</b>, o‘rnating (“noma’lum manbalarga ruxsat” so‘rasa, ruxsat bering) va bu havolani yana bosing.</li>
+    <li>Ochilmasa — ilovada <b>Xonalar → Kod bilan kirish</b> ga kodni yozing.</li>
+  </ol>
+  <p class="note">Telegram ichida ochilgan bo‘lsa va tugma ishlamasa: yuqoridagi ⋮ → “Brauzerda ochish”.</p>
+</main>
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var m = /([A-Z0-9]{4,8})/i.exec(q.get('k') || location.hash.slice(1) || '');
+    var code = m ? m[1].toUpperCase() : '';
+    var android = /android/i.test(navigator.userAgent);
+    var apk = new URL('Ulfatlar-game.apk', location.href).href;
+    if (!code) {
+      document.getElementById('withCode').classList.add('hidden');
+      document.getElementById('sub').textContent = 'Do‘stlar davrasi o‘yinlari: Bura, Pogon, Durak, Shashka, Shaxmat, Begona';
+      return;
+    }
+    document.getElementById('code').textContent = code;
+    var scheme = 'ulfatlar://xona/' + code;
+    var intent = 'intent://xona/' + code + '#Intent;scheme=ulfatlar;package=uz.ulfatlar.game;S.browser_fallback_url=' + encodeURIComponent(apk) + ';end';
+    var open = document.getElementById('open');
+    open.href = android ? intent : scheme;
+    document.getElementById('copy').onclick = function () {
+      var b = this;
+      (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(function () { b.textContent = 'Nusxa olindi ✓'; }, function () { b.textContent = code; });
+    };
+    // Avtomatik urinish (ilova o'rnatilgan bo'lsa darhol ochiladi; bo'lmasa sahifada qoladi)
+    if (android && !q.get('t')) {
+      var back = location.href.split('#')[0] + (location.search ? '&' : '?') + 't=1';
+      setTimeout(function () {
+        location.href = 'intent://xona/' + code + '#Intent;scheme=ulfatlar;package=uz.ulfatlar.game;S.browser_fallback_url=' + encodeURIComponent(back) + ';end';
+      }, 300);
+    }
+  })();
+</script>
+</body>
+</html>
