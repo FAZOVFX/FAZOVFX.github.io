@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "uz.ulfatlar.game",
+    "sha256_cert_fingerprints": ["2F:FD:D9:45:7D:33:5A:A6:9E:63:13:98:33:A0:9D:AB:A2:CC:D8:BE:71:F5:FF:72:9C:7E:9C:69:27:E2:EF:9C"]
+  }
+}]
